@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CoolAir Solutions — HVAC</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0d1117;
+      --bg-card:#161b22;
+      --text:#e6edf3;
+      --muted:#9aa7b2;
+      --accent:#00ffd5;
+      --primary:#00aaff;
+      --hover:#33bbff;
+      --ring:rgba(0,255,213,0.35);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:'Poppins',sans-serif;
+      background:radial-gradient(1200px 800px at 10% -10%,rgba(0,170,255,0.15),transparent 60%),
+                 radial-gradient(1000px 700px at 100% 0,rgba(0,255,213,0.12),transparent 55%),
+                 var(--bg);
+      color:var(--text);
+      line-height:1.6;
+      overflow-x:hidden;
+    }
+    a{text-decoration:none;color:inherit}
+    /* Header + Nav */
+    header{
+      padding:2rem 1.5rem;
+      text-align:center;
+      background:linear-gradient(135deg,var(--primary),var(--accent));
+      color:#061018;
+      box-shadow:0 10px 30px rgba(0,0,0,0.35);
+      position:relative;
+      overflow:hidden;
+      isolation:isolate;
+      animation:fadeInDown .9s ease-out;
+    }
+    header::after{
+      content:"";
+      position:absolute;inset:-30% -10% auto auto;
+      width:320px;height:320px;border-radius:50%;
+      background:radial-gradient(circle at 30% 30%,rgba(255,255,255,0.4),transparent 60%);
+      filter:blur(20px);opacity:.35;z-index:-1;
+      transform:translateY(-20px);
+    }
+    nav{
+      position:sticky;top:0;z-index:99;
+      backdrop-filter:blur(10px);
+      background:linear-gradient(0deg,rgba(22,27,34,.85),rgba(22,27,34,.65));
+      border-bottom:1px solid rgba(255,255,255,0.06);
+    }
+    .nav-inner{
+      max-width:1200px;margin:auto;display:flex;gap:1rem;align-items:center;justify-content:center;padding:0.8rem 1rem;
+    }
+    .nav-inner a{
+      color:var(--accent);font-weight:600;padding:.5rem .9rem;border-radius:999px;
+      transition:color .2s, background .2s, box-shadow .2s;
+    }
+    .nav-inner a:hover{color:#fff;background:rgba(0,255,213,0.08);box-shadow:0 0 0 6px rgba(0,255,213,0.06)}
+
+    /* Hero with rotating quotes */
+    .hero{
+      position:relative;text-align:center;padding:6rem 1.5rem 4rem;overflow:hidden;
+    }
+    .hero-bg{
+      position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1581091870622-1e7b1c7c9b6e?q=80&w=1920&auto=format&fit=crop') center/cover no-repeat;filter:grayscale(20%) brightness(.6);
+    }
+    .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,17,23,.6),rgba(13,17,23,.85))}
+    .hero-content{position:relative;z-index:1;max-width:1000px;margin:auto}
+    .hero h1{font-size:clamp(2rem,5vw,3.5rem);text-shadow:0 0 12px rgba(0,255,213,.5)}
+    .hero p{color:var(--muted);margin-top:.6rem}
+    .btn{
+      margin-top:1.2rem;background:var(--primary);color:#fff;border:none;border-radius:999px;
+      padding:.85rem 1.4rem;font-weight:700;cursor:pointer;
+      box-shadow:0 0 18px var(--ring);
+      transition:transform .25s, box-shadow .25s, background .25s;
+    }
+    .btn:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 0 26px rgba(51,187,255,.45);background:var(--hover)}
+    .quotes-rotator{
+      margin:1.2rem auto 0;max-width:800px;color:#d7fdf6;font-weight:600;
+      display:flex;gap:.6rem;align-items:flex-start;justify-content:center;min-height:64px;
+    }
+    .quotes-rotator .mark{color:var(--accent);font-size:1.4rem}
+    .quote-text{opacity:0;transform:translateY(8px);transition:opacity .5s, transform .5s}
+
+    /* Sections */
+    .section{max-width:1200px;margin:auto;padding:4rem 1.5rem;opacity:0;transform:translateY(28px);transition:opacity .8s, transform .8s}
+    .section.visible{opacity:1;transform:translateY(0)}
+    .section h2{text-align:center;color:var(--accent);font-size:2.1rem;margin-bottom:2rem}
+
+    /* Services */
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem}
+    .card{
+      background:var(--bg-card);border:1px solid rgba(255,255,255,0.06);border-radius:14px;padding:1.2rem;
+      box-shadow:0 0 16px rgba(0,255,213,0.12);transition:transform .35s, box-shadow .35s, border-color .35s;
+      opacity:0;transform:translateY(24px)
+    }
+    .card.visible{opacity:1;transform:translateY(0)}
+    .card:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 0 26px rgba(0,255,213,0.28);border-color:rgba(0,255,213,0.25)}
+    .card img{width:100%;height:170px;object-fit:cover;border-radius:10px;margin-bottom:.9rem}
+    .card h3{margin:.25rem 0 .35rem}
+    .meta{color:var(--muted);font-size:.95rem}
+
+    /* Reviews */
+    .review{
+      display:flex;gap:1rem;background:var(--bg-card);border:1px solid rgba(255,255,255,0.06);
+      border-radius:14px;padding:1rem;align-items:flex-start;box-shadow:0 0 16px rgba(0,255,213,0.12);
+      transition:transform .3s, box-shadow .3s;opacity:0;transform:translateY(24px)
+    }
+    .review.visible{opacity:1;transform:translateY(0)}
+    .review:hover{transform:translateY(-4px);box-shadow:0 0 24px rgba(0,255,213,0.25)}
+    .avatar{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid rgba(0,255,213,0.35)}
+    .stars{color:#ffd166;letter-spacing:1px}
+    .review .name{font-weight:700}
+    .review .role{color:var(--muted);font-size:.9rem}
+    .review p{margin-top:.3rem}
+
+    /* Gallery */
+    .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
+    .shot{
+      position:relative;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.06);
+      box-shadow:0 0 16px rgba(0,255,213,0.12);transform:translateY(20px);opacity:0;transition:transform .4s, opacity .4s
+    }
+    .shot.visible{transform:translateY(0);opacity:1}
+    .shot img{width:100%;height:180px;object-fit:cover;display:block;filter:saturate(1.05) contrast(1.05)}
+    .shot::after{
+      content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.35),transparent 35%);
+      opacity:0;transition:opacity .25s
+    }
+    .shot:hover::after{opacity:1}
+
+    /* Contact */
+    .contact{
+      display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;align-items:center
+    }
+    .contact .pill{
+      background:rgba(0,255,213,0.08);color:#d9fffa;border:1px solid rgba(0,255,213,0.25);
+      border-radius:999px;padding:.6rem 1rem;box-shadow:0 0 0 6px rgba(0,255,213,0.06)
+    }
+
+    footer{
+      text-align:center;background:var(--bg-card);border-top:1px solid rgba(255,255,255,0.06);
+      color:var(--muted);padding:2rem;margin-top:2rem;animation:fadeInUp .9s ease-out
+    }
+
+    /* Keyframes */
+    @keyframes fadeInDown{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes fadeInUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+    /* Small tweaks */
+    @media (min-width:900px){
+      .hero h1{font-size:3.2rem}
+      .hero p{font-size:1.05rem}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <h1>CoolAir Solutions</h1>
+    <p>HVAC innovation for the modern era</p>
+  </header>
+
+  <!-- Nav -->
+  <nav>
+    <div class="nav-inner">
+      <a href="#services">Services</a>
+      <a href="#quotes">Quotes</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#gallery">Pictures</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <div class="hero-content">
+      <h1>Comfort meets technology</h1>
+      <p>Efficient heating, cooling, and ventilation — tuned for performance and savings.</p>
+      <button class="btn">Request a Quote</button>
+      <div class="quotes-rotator" id="quotes-rotator" aria-live="polite">
+        <span class="mark">“</span>
+        <span class="quote-text" id="quote-text">Precision installations that pay for themselves in energy savings.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section id="services" class="section">
+    <h2>Our services</h2>
+    <div class="grid">
+      <article class="card">
+        <img src="https://picsum.photos/seed/hvac-ducts/800/600" alt="Commercial HVAC ducting installed in a facility">
+        <h3>Commercial HVAC</h3>
+        <p class="meta">Smart, efficient climate control for offices and industrial spaces.</p>
+      </article>
+      <article class="card">
+        <img src="https://picsum.photos/seed/thermostat/800/600" alt="Modern thermostat and control panel">
+        <h3>Automation & Controls</h3>
+        <p class="meta">Building automation for energy optimization and remote monitoring.</p>
+      </article>
+      <article class="card">
+        <img src="https://picsum.photos/seed/maintenance/800/600" alt="Technician performing preventive maintenance">
+        <h3>Preventive Maintenance</h3>
+        <p class="meta">Scheduled tune-ups to maximize uptime and extend system life.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Quotes -->
+  <section id="quotes" class="section">
+    <h2>Customer quotes</h2>
+    <div class="grid">
+      <article class="card">
+        <h3>Energy savings</h3>
+        <p>“Our utility bill dropped by 28% after their retrofit — the ROI was faster than projected.”</p>
+        <p class="meta">— Lerato K., Facilities Manager</p>
+      </article>
+      <article class="card">
+        <h3>Rapid response</h3>
+        <p>“They diagnosed a tricky airflow issue and fixed it the same day. Absolute pros.”</p>
+        <p class="meta">— Michael D., Restaurant Owner</p>
+      </article>
+      <article class="card">
+        <h3>Quiet comfort</h3>
+        <p>“The new system is whisper-quiet. You only notice how comfortable the office feels.”</p>
+        <p class="meta">— Naledi S., Office Admin</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Reviews -->
+  <section id="reviews" class="section">
+    <h2>Verified reviews</h2>
+    <div class="grid">
+      <article class="review">
+        <img class="avatar" src="https://i.pravatar.cc/112?img=12" alt="Reviewer portrait">
+        <div>
+          <div class="name">Thabo M.</div>
+          <div class="role">Homeowner • Gaborone</div>
+          <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+          <p>Professional team, neat install, and the app-based controls are a game-changer.</p>
+        </div>
+      </article>
+      <article class="review">
+        <img class="avatar" src="https://i.pravatar.cc/112?img=32" alt="Reviewer portrait">
+        <div>
+          <div class="name">Sarah P.</div>
+          <div class="role">Operations Manager</div>
+          <div class="stars" aria-label="4.5 out of 5 stars">★★★★☆</div>
+          <p>Great communication and on-time delivery. Preventive plan keeps us worry-free.</p>
+        </div>
+      </article>
+      <article class="review">
+        <img class="avatar" src="https://i.pravatar.cc/112?img=5" alt="Reviewer portrait">
+        <div>
+          <div class="name">Kabelo R.</div>
+          <div class="role">Retail Owner</div>
+          <div class="stars" aria-label="5 out of 5 stars">★★★★★</div>
+          <p>They solved our hot/cold spots and improved air quality across the floor.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Gallery (Pictures) -->
+  <section id="gallery" class="section">
+    <h2>Project pictures</h2>
+    <div class="gallery">
+      <figure class="shot">
+        <img src="https://picsum.photos/seed/rooftop-unit/1000/800" alt="Rooftop unit with clear sky">
+      </figure>
+      <figure class="shot">
+        <img src="https://picsum.photos/seed/air-handler/1000/800" alt="Air handler inside mechanical room">
+      </figure>
+      <figure class="shot">
+        <img src="https://picsum.photos/seed/chiller-plant/1000/800" alt="Chiller plant with piping">
+      </figure>
+      <figure class="shot">
+        <img src="https://picsum.photos/seed/ventilation/1000/800" alt="Ventilation ductwork and diffusers">
+      </figure>
+      <figure class="shot">
+        <img src="https://picsum.photos/seed/commissioning/1000/800" alt="Technician commissioning controls">
+      </figure>
+      <figure class="shot">
+        <img src="https://picsum.photos/seed/split-system/1000/800" alt="Split-system outdoor unit">
+      </figure>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact" class="section">
+    <h2>Contact us</h2>
+    <div class="contact">
+      <div class="pill">Email: hello@coolairsolutions.com</div>
+      <div class="pill">Phone: +1 (555) 123-4567</div>
+      <div class="pill">Location: 123 Comfort Ave, Chilltown</div>
+      <button class="btn">Schedule a Consultation</button>
+    </div>
+  </section>
+
+  <footer>
+    © 2025 CoolAir Solutions — Designed for comfort, built for performance.
+  </footer>
+
+  <script>
+    // Smooth scroll for nav links
+    document.querySelectorAll('nav a[href^="#"]').forEach(a=>{
+      a.addEventListener('click',e=>{
+        e.preventDefault();
+        const id=a.getAttribute('href');
+        const el=document.querySelector(id);
+        if(el){el.scrollIntoView({behavior:'smooth',block:'start'})}
+      });
+    });
+
+    // Quotes rotator (hero)
+    const quotes = [
+      "Precision installations that pay for themselves in energy savings.",
+      "Fast, clean, and obsessively reliable service when it matters most.",
+      "Smart controls that make comfort effortless — and efficient.",
+      "Engineered airflow for quiet, even comfort in every room."
+    ];
+    let qi = 0;
+    const qEl = document.getElementById('quote-text');
+    function cycleQuote(){
+      qEl.style.opacity = 0;
+      qEl.style.transform = 'translateY(8px)';
+      setTimeout(()=>{
+        qi = (qi+1)%quotes.length;
+        qEl.textContent = quotes[qi];
+        qEl.style.opacity = 1;
+        qEl.style.transform = 'translateY(0)';
+      },300);
+    }
+    setInterval(cycleQuote, 4000);
+
+    // Intersection Observer: sections + staggered children
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){
+          const el = entry.target;
+          el.classList.add('visible');
+          // Stagger children for grid-like containers
+          const children = el.querySelectorAll('.card, .review, .shot');
+          children.forEach((child, idx)=>{
+            setTimeout(()=> child.classList.add('visible'), idx*100);
+          });
+          io.unobserve(el);
+        }
+      });
+    },{threshold:0.15});
+
+    document.querySelectorAll('.section').forEach(sec=>io.observe(sec));
+  </script>
+</body>
+</html>
